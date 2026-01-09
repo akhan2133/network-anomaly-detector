@@ -1,0 +1,145 @@
+Phase 0:
+- data comes in -> clean it -> train a model -> serve it behind an API -> automate actions -> test + package it	
+- building a deployable anomaly detection service for telecom metrics/logs
+- want to:
+(1) ingest network records
+(2) score them for anomalies
+(3) explain why something looks like it has an anomaly
+(4) suggest or trigger actions
+(5) run reliably as a service
+
+- offline training pipeline prod. a model -> online API loads it and scores incoming records -> agent layer generates explanations/actions -> everything is reproducible and testable
+
+Folder Struct:
+data/:
+- where data sets live
+- raw/ is where the original input files are
+- processed/ are the clean versions for our ML model
+
+models/:
+- where trained artifacts live
+- i.e. concrete outputs produced by training
+- we save these so we don't need to retrain every time
+- have a saved sklearn model (.joblib)
+- when we train a model in sklearn, the model object becomes a Python object with a learned internal state
+- the learned state isn't code but data inside the object
+- .joblib is a serialization format used by Python to save objects to the disk
+- in ML many models except data to be scaled or normalized
+- a scaler learns stats from training data and uses them later (are artifacts)
+- encoders handle non-numeric data (also a trained artifact)
+
+notebooks/:
+- exploration + visuals	
+
+src/:
+- actual production code
+    config.py:
+    - central settings
+    - long term read from env variables in config file for deployment
+
+    data_loader.py:
+    - functions to load data from CSV, JSON
+    - long term add streaming ingestion or batch loaders
+    - batch ingestion => data arrives in chunks at intervals
+    - streaming ingestion => data arrives event by event 
+    - can just do pseduo streaming to show our model processes data incrementally
+    - e.g. each network event is pushed as it happens
+
+    preprocess.py:
+    - cleaning steps
+    - like missing values
+    - type conversions
+    - normalizing/scaling
+    - time parsing
+
+    features.py:
+    - turns cleaned data into ML ready features
+    - important because good features => good anomaly detection
+    - turn into numeric columns
+
+    models.py:
+    - model definition and training 
+    - long term maybe compare models
+    - tune hyperparameters, maybe simple neural net
+    - model paramters are params learned from data
+    - they change during traning and saved in the model's .joblib
+    - hyperparameters are chosen before training 
+    - control how model learns 
+    - not learned from data directly
+    - we choose these 
+    - like learning rate e.g.(for neural nets) or # of trees for IsolationForest
+
+    detection.py:
+    - inference logic
+    - load a model
+    - compute scores
+    - decide anomaly labels
+    - generate explanation for anomalies
+    - long term look at severity levels, alert thresholds, drift check and confidence
+    -  when model is running IRl, 2 bad things can happen:
+        (1) data changes over time => model becomes unreliable
+        (2) model gives a score but we don't know how much to trust it
+    - drift check: is today's data like data i trained on previously 
+    - confidence is how sure i am is this an anomaly
+
+    api.py:
+    - service interface (FastAPI)
+    - FastAPI is Python framework for building web API's
+    - an API is just a program that listens to requests and responds to them
+    - have /detect endpoint
+    - an endpoint is a named URL + HTTP method that does something
+    - each endpoint accepts a request, runs a function, returns a response
+    - /health endpoint is a sanity check
+    - checks if service is alive and running
+    - /detect is where anomaly detections happen
+    - receives network metrics
+    - preprocesses them
+    - runs trained model
+    - returns anomaly info
+    - long term have auth => who is allowed to call API 
+    - rate limiting => how often is someone allowed to call /detect
+    - have batch endpoints for better throughput
+    - have  a metrics endpoint for monitoring
+
+scripts/:
+    train.py:
+    - calls src pipeline in correct order
+    - load data
+    - preprocess
+    - feature engineer
+    - train model
+    - save model
+
+tests/:
+    - automated checks
+    - test_smoke.py checks basic imports + envs work
+    - test for feature generation output shape
+    - want to make sure feature engineering always produces same number and correct order of features
+    - want tests that /detect returns expected schema
+    - want to amke sure API response always has fields that clients expected
+    - tests that model training produces an artifact
+
+Dockerfile:
+    - package API so it can run anywhere
+    - how it becomes ML-OPish
+
+Pipeline:
+Offline (training time):
+data/raw/*.csv: 
+- data_loader.py loads
+- preprocessor.py cleans
+- features.py transforms
+- models.py trains plus saves into models/ 
+
+Online (serving time):
+- incoming JSON request
+- api.py receives it
+- preprocess.py and features.py run same transform
+- here it means run same transformations
+- detection.py uses saved models to score
+- returns {score, is_anomaly, explanation, suggested_action}
+
+Key idea:
+- same preprocess/features in training and inference so no mismatch
+    
+

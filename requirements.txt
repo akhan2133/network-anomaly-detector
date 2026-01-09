@@ -5,3 +5,5 @@ uvicorn
 joblib
 pytest
 python-dotenv
+jupyter
+matplotlib  
