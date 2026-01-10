@@ -141,5 +141,3 @@ Online (serving time):
 
 Key idea:
 - same preprocess/features in training and inference so no mismatch
-    
-

@@ -1,0 +1,55 @@
+import FastAPI from fastapi
+
+- importing FastAPI class from fastapi package
+- FastAPI is Python class that represents our web app
+
+app = FastAPI(title="something")
+
+- here creating an instance of FastAPI app
+- app is now our web server
+- our API container
+- and thing that receives HTTP requests
+- our title is the meta data
+- so here app is running API
+
+@app.get("/health")
+- this is a decorator
+- tells FastAPI when someone sends a GET request to "/health" use the function below
+- @app.get => HTTP method (GET)
+- "/health" is our URL path
+- this creates an endpoint
+
+def health():
+    return {"status": "ok"}
+- when /health is called FastAPI runs health()
+- function returns a Python dictionary
+- converts it automatically to a JSON
+- and then sends it back as an HTTP request
+
+What happens when someone calls /health
+- HTT request hits our server:
+GET http://localhost:8000/health
+
+- FastAPI routes it to:
+health()
+- function returns a dictionary
+- FastAPI serializes it as a JSON
+- client receives response
+
+uvicorn src.api:app --reload
+- command starts webserver
+- unvicorn is an ASGI server
+- its an asynchronous server gateway interface
+- its a modern Python web server that handles web requests asyncrhonously 
+- runs FastAPI apps
+- FastAPI defines app, unvicorn runs it
+- src.api.app tells unvicorn where is FastAPI object located
+- here src.api => Python module (src/api.py)
+- and app is variable inside file
+- similar to from src.api import app
+- --reload is for dev only convenience 
+- means watch for file changes
+- restart server automatically when code changes
+- unvicorn will start an HTTP server
+- listen for requests
+- when requests come in, FastAPI will route them to functions
