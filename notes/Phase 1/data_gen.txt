@@ -1,0 +1,45 @@
+- creates a synthetic telecom dataset
+- generate normal time series for each region (traffic, latency, error rate, etc.)
+- inject realistic anomaly windows (error bursts, outages, latency spike)
+
+from __future__ import annotations
+- lets us use type hints that references classes/functions defined later without quoting them
+
+import numpy as np
+import panda as pd
+from dataclasses import dataclass
+from Typing import Tuple, List
+- numpy => fast numeric ops and RNG
+- pandas => time series + DataFrames + CSV
+- data frames are 2d data structs similar to spreadsheets
+- Tuple => type hint for regions
+- dataclass => easy config container
+
+GenConfig: config object
+
+@dataclass
+class GenConfig:
+	start: str = "2025-01-01"
+	seed: int = 7
+	regions: Tuple[str, ...] = ("NA", "EU", "OCA")
+	freq: str = "5mins"
+	days: int = 14
+
+start: dataset start date
+days: how long to generate
+freq: sampling rate (every 5 mins)
+regions: different network segments / geography
+seed: random seed for reproducible results
+
+- easier to change dataset behavior and scale at one place	
+- also reproducible (same seed => same dataset)
+
+    anomalies_per_region: int = 6
+    min_window: int = 6
+    max_window: int = 18
+
+- anomalies_per_region: how many anomaly windows per region
+- min/max window => how long each anomaly lasts per tick 
+- with 5 min ticks => 6 ticks = 30 mins, 18 ticks = 90 mins
+
+def _daily_cycle(t: pd.DatetimeIndex)

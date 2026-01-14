@@ -1,0 +1,65 @@
+- each row is what did the network look like at this time, in this region   
+- telecom networks are huge => can't reason about whole network at once
+- so we sample metrics over time and space
+
+timestamp:
+- exact time this measurement was taken
+- it matters because networks are time dependent
+- and traffic has daily cycles
+- anomalies are often sudden changes over time
+- without timestamps can't detect spikes
+- can't compute trends
+- can'd do rolling averages
+- can't tell normal from weird
+
+region:
+- category label for geography or network segment
+- networks are not homomogenous 
+- EU might have higher latency e.g.
+
+traffic_mbps:
+- how much data is flowing through network
+- traffic is primary load signal
+- sudden drops => outage
+- sudden spikes => overload/attack 
+- gradual growth => scaling needs  
+
+latency_ms: 
+- how long data packets take to travel (round trip delay)
+- depends on congestion, routing, h/w issues, and traffic volume
+- increased traffic => increased congestion => increased latency
+- a spike in latency without traffic increase is suspicious
+
+error_rate:
+- fraction of packets that fail or need retransmission
+- high latency with high error rate is worse than high latency alone
+- error rate often spikes before full outages
+
+packet_loss:
+- fraction of packets that never arrives
+- causes retransmissions
+- destroys real time apps
+- increases latency indirectly
+- error_rate \neq packet loss, errors can be recovered
+- packet_loss => dropped forever
+- high packet loss is usually actionable immediately 
+
+active_users:
+- approximate number of users connected
+- traffic /approx average_usgae * active_users
+- sudden drop in users => outage or massive disconnect  
+- long term decline => churn risk which is probability a customer will stop using a service over time
+
+anomaly_type:
+- explaning what type of issue occured
+Ex(s):
+- none
+- latency spike
+- traffic drop outage
+- error burst
+
+is_anomaly:
+- 1 = is anomaly, 0 = is not
+- even in unsupervised ML need labels for evaluation
+- need ground truths for sanity checks
+- otherwise we don't know if our detector is good

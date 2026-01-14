@@ -1,0 +1,61 @@
+Injecting anomalies:
+- start with normal network behavior, and try to break it down in structured specific ways
+- generate mostly normal time series
+- pick short windows of time
+- inside these windows, we distort certain metrics
+- different from random noise which isn't a failure
+
+Why are anomalies windows and not points?
+- real systems don't break for 5 seconds
+- break like a router misconfig => 30 to 60 mins
+- congestion event => hour
+- partial outage => intermittent spikes over time
+- anomalies are correlated, structured, and temporal
+
+Anomaly types:
+latency_spike:
+- multiply latency_ms by 3 to 8 times
+- increase error rate and packet loss moderately 
+- do this for 30 to 90 mins
+- example of congestion or routing problems
+- causes sudden traffic surge
+- misrouted traffic
+- overloaded network
+- degraded link quality
+- users experience slower experience
+- IRL, congestion => queues build up => latency rises
+- queues overflow => packets drop => error_rate and packet_loss increase
+- latency spiking by itself isn't bad, its bad when it rises with errors (what model learns)
+
+traffic_drop_outage:
+- drop traffic_mbps close to 0
+- reduce active_users
+- latency may drop or become noisty
+- window: 15 to 60 mins
+- is an example of a partial or full outage
+- if nobody can connect => traffic disappears
+- if traffic drops queues are empty
+- packets may route through fallback paths
+- latency can decrease, fluctuate, or become meaningless
+- model learns low traffic + low active users + weird latency => outage
+
+error_burst:
+- multiply error rate by 8 to 15 times
+- increase packet loss
+- slight latency increase
+- window: 20 to 60 mins
+- this is network instability without total failure
+- users will see dropped calls
+- retransmissions
+- jitters
+- users stay connected, but quality is degraded
+- traffic will continue, but its degraded
+- different from outage
+- model learns high error rate is horrible even if traffic looks normal
+
+- keep anomalies sparse (0.5% to 2%)
+- real networks are mostly normal
+- 98 to 99 percent of time, things work
+- anomalies are rare, but impactful
+- if anomalies are too frequent => model things anomalies are normal => detecting them is uselss
+- if its too rare, model never sees enough to form structure
