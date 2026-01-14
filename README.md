@@ -1,4 +1,4 @@
-# Network Anomaly Agent
+# Network Anomaly Detector
 
 An end-to-end machine learning system for detecting anomalies in telecom-style network time-series data. This project demonstrates practical ML engineering with MLOps best practices: synthetic data generation, feature engineering, model training, API serving, and agent-style explanations.
 
