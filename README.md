@@ -15,27 +15,27 @@ The Network Anomaly Agent monitors network metrics (traffic, latency, error rate
 
 ```
 ┌─────────────────┐
-│  Data Generator │  →  data/raw/network_logs.csv
+│  Data Generator │  -> data/raw/network_logs.csv
 └────────┬────────┘
          │
          ▼
 ┌─────────────────┐
-│  Preprocessing  │  →  Feature Engineering
+│  Preprocessing  │  -> Feature Engineering
 └────────┬────────┘
          │
          ▼
 ┌─────────────────┐
-│  Model Training │  →  models/isolation_forest.joblib
+│  Model Training │  -> models/isolation_forest.joblib
 └────────┬────────┘         models/feature_config.json
          │
          ▼
 ┌─────────────────┐
-│  FastAPI Service│  →  POST /detect
+│  FastAPI Service│  -> POST /detect
 └────────┬────────┘     GET /health
          │
          ▼
 ┌─────────────────┐
-│  Detection      │  →  Anomaly scores + explanations
+│  Detection      │  -> Anomaly scores + explanations
 └─────────────────┘     Action suggestions
 ```
 
@@ -244,8 +244,8 @@ The system provides **explainable AI** without using LLMs:
   - `open_incident`: Critical issue, create incident ticket
 - **Anomaly Type Guess**: Heuristic classification based on which metrics are abnormal:
   - High latency → `latency_spike`
-  - Low traffic + low users → `traffic_drop_outage`
-  - High error rate/packet loss → `error_burst`
+  - Low traffic + low users -> `traffic_drop_outage`
+  - High error rate/packet loss -> `error_burst`
 
 ## Testing
 
@@ -327,5 +327,4 @@ network-anomaly-agent/
 - Dependencies: pandas, numpy, scikit-learn, fastapi, uvicorn, joblib, pydantic, pytest
 
 ## License
-
-MIT
+This project is licensed under the [MIT License](LICENSE)
